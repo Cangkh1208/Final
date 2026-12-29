@@ -1,0 +1,36 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\USER\\Desktop\\FinalProject\\Final_with_save\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{C7447A68-7AF5-4759-AD2D-142CF82752CA}|Final_with_save\\Final_with_save.vcxproj|C:\\Users\\USER\\Desktop\\Final\\code\\code\\main.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "main.c",
+              "DocumentMoniker": "C:\\Users\\USER\\Desktop\\Final\\code\\code\\main.c",
+              "RelativeDocumentMoniker": "..\\..\\Final\\code\\code\\main.c",
+              "ToolTip": "C:\\Users\\USER\\Desktop\\Final\\code\\code\\main.c",
+              "RelativeToolTip": "..\\..\\Final\\code\\code\\main.c",
+              "ViewState": "AgIAAMkCAAAAAAAAAAAkwNUCAAAuAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000423|",
+              "WhenOpened": "2026-12-29T05:03:46.855Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

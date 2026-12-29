@@ -12,6 +12,8 @@
 #define MODEL_LEN 64
 #define DESC_LEN 512
 
+#define ADDED_CARS_FILE "added_cars.txt"
+
 typedef enum {
     ROLE_NONE = 0,
     ROLE_USER,
@@ -176,24 +178,12 @@ void read_line(const char* prompt, char* buf, size_t size) {
     }
 }
 
-int catalog_init(CarCatalog* cat) {
-    cat->capacity = INITIAL_CAR_CAPACITY;
-    cat->count = 0;
-    cat->items = (Car*)malloc(sizeof(Car) * (size_t)cat->capacity);
-    if (cat->items == NULL) {
-        return 0;
+void strip_newline(char* buf) {
+    size_t len = strlen(buf);
+    while (len > 0 && (buf[len - 1] == '\n' || buf[len - 1] == '\r')) {
+        buf[len - 1] = '\0';
+        len--;
     }
-    for (int i = 0; i < INITIAL_CAR_COUNT; ++i) {
-        cat->items[cat->count++] = INITIAL_CARS[i];
-    }
-    return 1;
-}
-
-void catalog_free(CarCatalog* cat) {
-    free(cat->items);
-    cat->items = NULL;
-    cat->count = 0;
-    cat->capacity = 0;
 }
 
 int find_car_index_by_code(const CarCatalog* cat, int code) {
@@ -217,6 +207,83 @@ int catalog_add_car(CarCatalog* cat, Car new_car) {
     }
     cat->items[cat->count++] = new_car;
     return 1;
+}
+
+/* 將管理員新增的單一車輛附加寫入檔案 */
+int save_added_car_to_file(const Car* car) {
+    FILE* fptr = fopen(ADDED_CARS_FILE, "a");
+    if (fptr == NULL) {
+        return 0;
+    }
+
+    fprintf(fptr, "%d\n%s\n%s\n%.2f\n%s\n",
+        car->code,
+        car->brand,
+        car->model,
+        car->daily_rate,
+        car->description);
+
+    fclose(fptr);
+    return 1;
+}
+
+/* 程式啟動時從檔案載入先前新增的車輛 */
+void load_added_cars_from_file(CarCatalog* cat) {
+    FILE* fptr = fopen(ADDED_CARS_FILE, "r");
+    if (fptr == NULL) {
+        return;
+    }
+
+    char line[64];
+    Car car;
+
+    while (fgets(line, sizeof(line), fptr) != NULL) {
+        strip_newline(line);
+        if (line[0] == '\0') {
+            continue;
+        }
+        car.code = atoi(line);
+
+        if (fgets(car.brand, sizeof(car.brand), fptr) == NULL) break;
+        strip_newline(car.brand);
+
+        if (fgets(car.model, sizeof(car.model), fptr) == NULL) break;
+        strip_newline(car.model);
+
+        if (fgets(line, sizeof(line), fptr) == NULL) break;
+        car.daily_rate = atof(line);
+
+        if (fgets(car.description, sizeof(car.description), fptr) == NULL) break;
+        strip_newline(car.description);
+
+        if (find_car_index_by_code(cat, car.code) < 0) {
+            catalog_add_car(cat, car);
+        }
+    }
+
+    fclose(fptr);
+}
+
+int catalog_init(CarCatalog* cat) {
+    cat->capacity = INITIAL_CAR_CAPACITY;
+    cat->count = 0;
+    cat->items = (Car*)malloc(sizeof(Car) * (size_t)cat->capacity);
+    if (cat->items == NULL) {
+        return 0;
+    }
+    for (int i = 0; i < INITIAL_CAR_COUNT; ++i) {
+        cat->items[cat->count++] = INITIAL_CARS[i];
+    }
+
+    load_added_cars_from_file(cat);
+    return 1;
+}
+
+void catalog_free(CarCatalog* cat) {
+    free(cat->items);
+    cat->items = NULL;
+    cat->count = 0;
+    cat->capacity = 0;
 }
 
 int collect_brands(const CarCatalog* cat, char brands[][BRAND_LEN], int max_brands) {
@@ -302,8 +369,13 @@ void admin_add_car_flow(CarCatalog* cat) {
     }
 
     if (catalog_add_car(cat, car)) {
-        printf("\n新增成功！[%d] %s %s（%.0f元/日）已上架。\n",
-            car.code, car.brand, car.model, car.daily_rate);
+        if (save_added_car_to_file(&car)) {
+            printf("\n新增成功並已儲存至 %s！[%d] %s %s（%.0f元/日）已上架。\n",
+                ADDED_CARS_FILE, car.code, car.brand, car.model, car.daily_rate);
+        }
+        else {
+            printf("\n車輛已加入本次記憶體，但寫入檔案 %s 失敗。\n", ADDED_CARS_FILE);
+        }
     }
     else {
         printf("\n記憶體配置失敗，新增車輛失敗。\n");
