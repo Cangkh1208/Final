@@ -15,7 +15,7 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\..\Final\code\code\main.c">
+    <ClCompile Include="..\..\code(v1)\code\main.c">
       <Filter>來源檔案</Filter>
     </ClCompile>
   </ItemGroup>
